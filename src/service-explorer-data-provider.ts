@@ -157,7 +157,7 @@ export class ServiceExplorerDataProvider
         int.name.value,
         this.collapsed,
         this.sourcePath,
-        { iconId: 'symbol-interface' },
+        { iconId: 'symbol-interface', documentation: int.description },
       );
       interfaceNodes.push(interfaceNode);
 
@@ -174,6 +174,7 @@ export class ServiceExplorerDataProvider
         this.collapsed,
         this.sourcePath, // TODO: get correct source path from multi-source service
         {
+          documentation: method.description,
           location: method.loc ? decodeRange(method.loc).range : undefined,
           description: `(${method.parameters
             .map((p) => `${p.name.value}${isRequired(p.value) ? '*' : ''}`)
@@ -236,6 +237,7 @@ export class ServiceExplorerDataProvider
         this.collapsed,
         this.sourcePath, // TODO: get correct source path from multi-source service
         {
+          documentation: param.description,
           location: param.loc ? decodeRange(param.loc).range : undefined,
           description: this.buildTypedValueDescription(param.value),
           iconId: 'symbol-parameter',
@@ -473,6 +475,7 @@ export class ServiceExplorerDataProvider
       this.sourcePath, // TODO: get correct source path from multi-source service
       {
         iconId: 'symbol-object',
+        documentation: type.description,
         location: type.loc ? decodeRange(type.loc).range : undefined,
       },
     );
@@ -492,6 +495,7 @@ export class ServiceExplorerDataProvider
         this.sourcePath, // TODO: get correct source path from multi-source service
         {
           iconId: 'symbol-property',
+          documentation: prop.description,
           description: this.buildTypedValueDescription(prop.value),
           location: prop.loc ? decodeRange(prop.loc).range : undefined,
         },
@@ -537,6 +541,7 @@ export class ServiceExplorerDataProvider
       this.sourcePath, // TODO: get correct source path from multi-source service
       {
         iconId: 'symbol-enum',
+        documentation: e.description,
         location: e.loc ? decodeRange(e.loc).range : undefined,
       },
     );
@@ -549,6 +554,7 @@ export class ServiceExplorerDataProvider
         this.sourcePath, // TODO: get correct source path from multi-source service
         {
           iconId: 'symbol-enum-member',
+          documentation: member.description,
           location: member.loc ? decodeRange(member.loc).range : undefined,
         },
       );
@@ -567,13 +573,18 @@ export class ServiceNode extends vscode.TreeItem {
     public readonly sourcePath: string,
     options?: {
       description?: string;
+      documentation?: StringLiteral[];
       location?: Range;
       iconId?: string;
     },
   ) {
     super(label, collapsibleState);
     this.description = options?.description;
-    this.tooltip = `${this.label}`;
+    this.tooltip =
+      options?.documentation
+        ?.map((line) => line.value)
+        .join('\n')
+        .trim() || this.label;
     if (options?.iconId) this.iconPath = new vscode.ThemeIcon(options.iconId);
 
     if (options?.location) {
